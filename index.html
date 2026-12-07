@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design, Visualized</title>
+<meta name="description" content="System design interview problems, each worked through as a visual page: requirements, estimates, architecture flows, deep dives, trade-offs and my own notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ds.css">
+<style>
+.home{max-width:1280px;margin:0 auto;padding:0 24px 60px}
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;flex-wrap:wrap}
+.brand{font:800 18px var(--f-display);text-decoration:none;color:var(--ink)}.brand span{color:var(--muted);font-weight:600}
+.links a{margin-left:14px;font-size:14px}
+.search{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+.search input{flex:1;min-width:240px;font:500 16px var(--f-body);padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.tag{font:600 12px var(--f-mono);padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.tag[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.count{font:600 12px var(--f-mono);color:var(--muted);margin:14px 0 4px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:10px}
+.cat{background:var(--surface-2);border-radius:16px;padding:12px}
+.cat h3{font:700 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:2px 4px 10px}
+.card{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card b{display:block;font:700 16px var(--f-display);margin-bottom:3px}
+.card q{display:block;color:var(--muted);font-size:13px;font-style:italic;quotes:none;margin-bottom:6px}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px 10px;font:500 11.5px var(--f-mono);color:var(--muted)}
+.card .d1{color:var(--ok)}.card .d2{color:#b07a00}.card .d3{color:var(--bad)}
+.card .draft{color:var(--bad)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:24px;color:var(--muted)}
+mark{background:var(--accent-soft);color:var(--ink);border-radius:3px}
+</style>
+</head>
+<body>
+<div class="home">
+  <div class="top-bar">
+    <a class="brand" href="./">ylnhari<span>/system-design</span></a>
+    <nav class="links"><a href="https://ylnhari.github.io/ml-scratchpad/">ML Scratchpad</a><a href="https://ylnhari.github.io/blog/">Blog</a><a href="https://github.com/ylnhari/system-design">GitHub</a></nav>
+  </div>
+  <header class="top" style="padding-top:10px">
+    <h1>System Design, Visualized</h1>
+    <p class="dek">Interview questions I have been asked, each worked through as one visual page: the question as asked, requirements, live back-of-envelope numbers, an architecture you can step through one request at a time, the deep dive, failure modes, trade-offs, and my own notes on how the interview went.</p>
+  </header>
+  <div class="search"><input id="q" type="search" placeholder="Search problems, companies, components (for example: feed, kafka, rate limit)…" aria-label="Search designs" autocomplete="off"></div>
+  <div class="tags" id="tags" aria-label="Filter by tag"></div>
+  <div class="count" id="count"></div>
+  <div class="map" id="map"></div>
+</div>
+<footer>Each page is a single HTML file under <span class="mono">designs/</span>, listed from <span class="mono">designs.json</span>. Source on <a href="https://github.com/ylnhari/system-design">GitHub</a>.</footer>
+<script>
+(async function(){
+  const map=document.getElementById('map'),q=document.getElementById('q'),tagsBox=document.getElementById('tags'),count=document.getElementById('count');
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let all=[];try{all=await (await fetch('designs.json',{cache:'no-cache'})).json();}catch(e){map.innerHTML='<div class="empty">Could not load designs.json.</div>';return;}
+  all.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const tagSet=[...new Set(all.flatMap(d=>d.tags||[]))].sort();const active=new Set();
+  tagsBox.innerHTML=tagSet.map(t=>`<button class="tag" type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  tagsBox.addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;const t=b.dataset.t;active.has(t)?active.delete(t):active.add(t);b.setAttribute('aria-pressed',String(active.has(t)));render();});
+  const hay=d=>[d.title,d.question,d.company,d.category,d.desc,...(d.tags||[]),...(d.components||[])].join(' ').toLowerCase();
+  const hl=(s,words)=>{let o=esc(s);words.forEach(w=>{if(w.length<2)return;o=o.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>');});return o;};
+  function render(){const words=q.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const shown=all.filter(d=>words.every(w=>hay(d).includes(w))&&[...active].every(t=>(d.tags||[]).includes(t)));
+    count.textContent=all.length?`${shown.length} of ${all.length} design${all.length===1?'':'s'}`:'';
+    if(!all.length){map.innerHTML='<div class="empty">No designs yet. The first one is on its way: see AGENTS.md in the repository for how a page is added.</div>';return;}
+    if(!shown.length){map.innerHTML='<div class="empty">Nothing matches. Clear the search or the tag filters.</div>';return;}
+    const cats={};shown.forEach(d=>{(cats[d.category||'Other']=cats[d.category||'Other']||[]).push(d);});
+    map.innerHTML=Object.keys(cats).sort().map(c=>`<div class="cat"><h3>${esc(c)} · ${cats[c].length}</h3>${cats[c].map(d=>`<a class="card" href="designs/${esc(d.slug)}/"><b>${hl(d.title,words)}</b>${d.question?`<q>“${hl(d.question,words)}”</q>`:''}<div class="meta">${d.company?`<span>${hl(d.company,words)}</span>`:''}<span class="d${d.difficulty==='hard'?3:d.difficulty==='medium'?2:1}">${esc(d.difficulty||'')}</span><span>${esc(d.date||'')}</span>${d.status==='draft'?'<span class="draft">draft</span>':''}</div>${d.desc?`<div class="cap" style="font-size:13px;margin-top:6px">${hl(d.desc,words)}</div>`:''}</a>`).join('')}</div>`).join('');}
+  q.addEventListener('input',render);const p=new URLSearchParams(location.search);if(p.get('q')){q.value=p.get('q');}render();
+})();
+</script>
+</body>
+</html>
