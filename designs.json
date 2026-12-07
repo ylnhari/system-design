@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "slug": "image-recommendation",
+    "title": "Design an Image-Based Recommendation System",
+    "question": "Design an image-based recommendation system where a user pastes an image and gets recommendations.",
+    "company": "Practice",
+    "date": "2026-12-07",
+    "category": "ML & AI systems",
+    "tags": [
+      "two-tower",
+      "vector-search",
+      "ranking",
+      "embeddings",
+      "ml-system"
+    ],
+    "components": [
+      "CLIP / ViT",
+      "HNSW / ScaNN",
+      "Redis",
+      "Cross-Encoder",
+      "Kafka"
+    ],
+    "difficulty": "hard",
+    "desc": "Paste a photo and get personalized recommendations in ~100 ms using Two-Tower ANN retrieval and a Cross-Encoder ranker.",
+    "status": "draft"
+  }
+]
