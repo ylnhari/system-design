@@ -1,5 +1,7 @@
 # system-design: project rules (read by Antigravity, Claude Code, Cursor and any AGENTS.md-aware agent)
 
+**Agent work split:** Codex CLI and Antigravity do the building, split by task complexity; Claude plans and reviews; any subagent or session starts on Sonnet and moves to Opus only for a complex task.
+
 ## What this is
 
 A static GitHub Pages site: **https://ylnhari.github.io/system-design/**
