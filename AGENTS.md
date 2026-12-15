@@ -1,6 +1,6 @@
 # system-design: project rules (read by Antigravity, Claude Code, Cursor and any AGENTS.md-aware agent)
 
-**Agent work split:** Antigravity first, then Codex; spend Claude tokens only when both are exhausted. Antigravity and Codex build; Claude orchestrates and reviews. Any Claude session starts on Sonnet and moves to Opus only when the task needs it.
+**Agent work split:** Antigravity first, then Codex; spend Claude tokens only when both are exhausted. When Antigravity runs out on one subscribed Google account, switch Antigravity to the next subscribed account before moving to Codex. Antigravity and Codex build; Claude orchestrates and reviews. Any Claude session starts on Sonnet and moves to Opus only when the task needs it.
 
 ## What this is
 
