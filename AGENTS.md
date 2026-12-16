@@ -1,5 +1,7 @@
 # system-design: project rules (read by Antigravity, Claude Code, Cursor and any AGENTS.md-aware agent)
 
+> **Moved.** The published pages now live in the learning portal (https://ylnhari.github.io/learn/, repository `ylnhari/learn`): `learn/system-design/`; follow `learn/docs/system-design-guide.md`. The HTML pages here are redirects only; do not add or edit content in this repository.
+
 **Agent work split:** Antigravity first, then Codex; spend Claude tokens only when all of those are out. When Antigravity runs out of quota on one Google account, Claude switches Antigravity to the next subscribed account itself and carries on without waiting: sign Antigravity out, start its Google sign-in, complete it in the browser profile already signed in to that account, approve, and continue the work. Move to Codex only after every subscribed Antigravity account is out. Antigravity and Codex build; Claude orchestrates and reviews. Any Claude session starts on Sonnet and moves to Opus only when the task needs it.
 
 ## What this is

@@ -1,3 +1,5 @@
+> **Moved** to https://ylnhari.github.io/learn/ (repository `ylnhari/learn`). Pages here redirect.
+
 # System Design, Visualized
 
 Interview system design problems, each worked through as one interactive page: requirements, live back-of-envelope numbers, an architecture you can step through one request at a time, the deep dive, failure modes, trade-offs, and my own notes.
